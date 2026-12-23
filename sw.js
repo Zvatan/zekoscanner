@@ -1,6 +1,6 @@
-// Ã‡evrimdÄ±ÅŸÄ± Ã§alÄ±ÅŸma: uygulama dosyalarÄ±nÄ± Ã¶nbelleÄŸe alÄ±r. Yeni sÃ¼rÃ¼m
-// yayÄ±nlarken VERSION deÄŸerini artÄ±rÄ±n; kullanÄ±cÄ±ya "Yenile" seÃ§eneÄŸi Ã§Ä±kar.
-const VERSION = 'zeko-tara-v1.1.0';
+// Çevrimdışı çalışma: uygulama dosyalarını önbelleğe alır. Yeni sürüm
+// yayınlarken VERSION değerini artırın; kullanıcıya "Yenile" seçeneği çıkar.
+const VERSION = 'zeko-tara-v1.1.1';
 
 const FILES = [
   './',
@@ -38,7 +38,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      // Aynı adresteki (zvatan.github.io) diğer uygulamaların önbellekleri ortak depoda durur: yalnızca
+      // bu uygulamanın eski sürümleri silinir.
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('zeko-tara-') && k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -47,8 +49,8 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'activate') self.skipWaiting();
 });
 
-// Ã–nce Ã¶nbellek: uygulama aÄŸ olmadan da aÃ§Ä±lÄ±r. Gezinme istekleri her zaman
-// Ã¶nbellekteki index.html ile karÅŸÄ±lanÄ±r.
+// Önce önbellek: uygulama ağ olmadan da açılır. Gezinme istekleri her zaman
+// önbellekteki index.html ile karşılanır.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
